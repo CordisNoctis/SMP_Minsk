@@ -1,0 +1,207 @@
+/* =========================================
+   groups.css — подложки категорий и плашка фильтров.
+   Подключается ПОСЛЕДНИМ листом на страницах со списками.
+   !important не используется.
+   Колонки сетки задаёт layout.css (1fr, две колонки ≥700px).
+   ========================================= */
+
+/* ===== Панель-подложка ===== */
+
+.menu-group,
+.cheats-group {
+  --group-rgb: 122, 31, 43;
+
+  position: relative;
+  overflow: hidden;
+
+  display: grid;
+  gap: 8px;
+
+  background: rgba(var(--group-rgb), 0.07);
+  border: 1px solid rgba(var(--group-rgb), 0.14);
+  border-radius: 16px;
+  padding: 10px;
+  margin: 0 0 8px;
+}
+
+.main-menu .menu-group { margin-bottom: 0; }
+
+/* Группы внутри контейнеров с собственным gap не добавляют свой margin,
+   иначе между «Избранные» и «Все калькуляторы» получается двойной зазор */
+.calculators-list-compact > .menu-group,
+.grouped-list > .menu-group,
+.list-grid > .menu-group { margin-bottom: 0; }
+
+/* Зазор под шапкой = зазору между плашками (8px) */
+main.page:has(.calc-toolbar),
+main.page:has(.menu-group),
+main.page:has(.cheats-group) { padding-top: 8px; }
+
+body.home main.page { padding-top: 8px; }
+
+/* Главная: между категориями тот же ритм 8px */
+body.home .main-menu { gap: 8px; }
+
+.menu-group::before,
+.cheats-group::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(var(--group-rgb), 0.55), rgba(var(--group-rgb), 0) 72%);
+  pointer-events: none;
+}
+
+.menu-group-title,
+.menu-group > .calc-group-title {
+  grid-column: 1 / -1;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  margin: 0;
+  padding: 2px 6px 0;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--muted);
+}
+
+.menu-group > .list-grid,
+.cheats-group > .list-grid,
+.menu-group > .calculators-list-compact,
+.menu-group > .calc-group-title,
+.menu-group > .calc-compact-card {
+  grid-column: 1 / -1;
+}
+
+.menu-group > .list-grid,
+.cheats-group > .list-grid,
+.menu-group > .calculators-list-compact {
+  margin: 0;
+  padding: 0;
+}
+
+.menu-group .list-grid,
+.cheats-group .list-grid { gap: 8px; }
+
+[data-theme="dark"] .menu-group,
+[data-theme="dark"] .cheats-group {
+  background: rgba(var(--group-rgb), 0.22);
+  border-color: rgba(var(--group-rgb), 0.35);
+}
+
+.menu-group .menu-icon { background: rgba(var(--group-rgb), 0.12); }
+[data-theme="dark"] .menu-group .menu-icon { background: rgba(var(--group-rgb), 0.20); }
+
+/* Скрытый заголовок (нет избранного / раздел отфильтрован) — панели нет */
+.menu-group:has(> .menu-group-title[hidden]),
+.cheats-group:has(> .menu-group-title[hidden]) { display: none; }
+
+/* ===== Оттенки зон и разделов ===== */
+
+.menu-group--tools { --group-rgb: 17, 105, 122; }
+.menu-group--tools .menu-group-title { color: #0f5e70; }
+[data-theme="dark"] .menu-group--tools .menu-group-title { color: #7fd0e0; }
+
+.menu-group--refs { --group-rgb: 122, 31, 43; }
+.menu-group--refs .menu-group-title { color: #7a1f2b; }
+[data-theme="dark"] .menu-group--refs .menu-group-title { color: #e3a9b3; }
+
+.menu-group--system { --group-rgb: 88, 96, 112; }
+.menu-group--system .menu-group-title { color: #474e5c; }
+[data-theme="dark"] .menu-group--system .menu-group-title { color: #b7bfcd; }
+
+.menu-group--favorites { --group-rgb: 191, 144, 0; }
+.menu-group--favorites .menu-group-title { color: #8a6d00; }
+[data-theme="dark"] .menu-group--favorites .menu-group-title { color: #e6c869; }
+
+.menu-group--alert { --group-rgb: 186, 64, 44; }
+.menu-group--alert .menu-group-title { color: #8f2f1e; }
+[data-theme="dark"] .menu-group--alert .menu-group-title { color: #f2a996; }
+
+.menu-group--clinical { --group-rgb: 17, 105, 122; }
+.menu-group--clinical .menu-group-title { color: #0f5e70; }
+[data-theme="dark"] .menu-group--clinical .menu-group-title { color: #7fd0e0; }
+
+.menu-group--docs { --group-rgb: 74, 88, 132; }
+.menu-group--docs .menu-group-title { color: #3d4a78; }
+[data-theme="dark"] .menu-group--docs .menu-group-title { color: #aab6e0; }
+
+.grouped-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ===== Плашка фильтров: та же подложка, что у категорий =====
+   Специфичность (0,2,1) выше, чем у .page > .card (0,2,0)
+   из components.css, который на ≤600px обнуляет фон/рамку/паддинг.
+   Уровень один: сама .calc-toolbar либо контейнер с .toolbar-row
+   без .calc-toolbar внутри. */
+
+body main.page .calc-toolbar,
+body main.page div:has(> .toolbar-row):not(:has(.calc-toolbar)) {
+  --group-rgb: 122, 31, 43;
+
+  position: relative;
+  overflow: hidden;
+
+  /* auto, а не 100%: иначе отрицательные поля не растягивают плашку
+     и справа остаётся пустое пространство на узких экранах */
+  width: auto;
+
+  background: rgba(var(--group-rgb), 0.07);
+  border: 1px solid rgba(var(--group-rgb), 0.14);
+  border-radius: 16px;
+  box-shadow: none;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+}
+
+body main.page .calc-toolbar::before,
+body main.page div:has(> .toolbar-row):not(:has(.calc-toolbar))::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: linear-gradient(90deg, rgba(var(--group-rgb), 0.55), rgba(var(--group-rgb), 0) 72%);
+  pointer-events: none;
+}
+
+body main.page .calc-toolbar > .card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+[data-theme="dark"] body main.page .calc-toolbar,
+[data-theme="dark"] body main.page div:has(> .toolbar-row):not(:has(.calc-toolbar)) {
+  background: rgba(var(--group-rgb), 0.22);
+  border-color: rgba(var(--group-rgb), 0.35);
+}
+
+/* ===== Узкие экраны: во всю ширину, как группы ===== */
+
+@media (max-width: 480px) {
+  .menu-group,
+  .cheats-group,
+  body main.page .calc-filter-summary,
+  body main.page .calc-toolbar,
+  body main.page div:has(> .toolbar-row):not(:has(.calc-toolbar)) {
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+    border-left: 0;
+    border-right: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .menu-group,
+  .cheats-group,
+  body main.page .calc-toolbar,
+  body main.page div:has(> .toolbar-row):not(:has(.calc-toolbar)) {
+    padding: 8px 12px 12px;
+  }
+}

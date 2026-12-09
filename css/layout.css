@@ -8,6 +8,7 @@
   z-index: 20;
 
   padding: 16px;
+  padding-top: calc(16px + env(safe-area-inset-top));
 
   background: var(--header-bg);
   color: var(--header-text);
@@ -216,6 +217,7 @@ button.menu-card:focus-visible {
   gap: 12px;
 
   padding: 14px 16px;
+  padding-top: calc(14px + env(safe-area-inset-top));
 
   background: var(--header-bg);
   color: var(--header-text);
@@ -483,4 +485,107 @@ button.menu-card:focus-visible {
     --page-pad-x: 16px;
     --card-pad-x: 12px;
   }
+}
+
+/* ===== Группа кнопок в шапке документа ===== */
+.doc-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+/* Единый стиль для всех action-кнопок в шапке:
+   стеклянный вид как у .back-button */
+.doc-action-btn {
+  width: 40px;
+  height: 40px;
+
+  display: grid;
+  place-items: center;
+
+  padding: 0;
+  margin: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--header-text);
+
+  cursor: pointer;
+
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.doc-action-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.doc-action-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.doc-action-btn:active {
+  transform: scale(0.94);
+}
+
+.doc-action-btn[hidden] { display: none; }
+
+/* Избранное: гарантируем ту же стеклянную подложку, что у остальных кнопок.
+   Специфичность (0,3,0) перебивает любые оставшиеся правила .docmd-fav-btn */
+.page-header .doc-header-actions .docmd-fav-btn {
+  position: static;
+  right: auto;
+  top: auto;
+
+  width: 40px;
+  height: 40px;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+
+/* Избранное: активное состояние — золотая звезда с заливкой */
+.docmd-fav-btn.active svg path {
+  fill: #f5b301;
+  stroke: #f5b301;
+}
+
+[data-theme="dark"] .docmd-fav-btn.active svg path {
+  fill: #ffd700;
+  stroke: #ffd700;
+}
+
+/* Оглавление: активное (открыто) — акцентный фон */
+.docmd-toc-btn-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+/* Поиск: активное (панель открыта) — акцентный фон */
+.docmd-search-btn-active {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .doc-action-btn { transition: none; }
 }

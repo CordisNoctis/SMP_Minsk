@@ -240,3 +240,11 @@ html.cheats-page main a.submenu-link,
 .cheats-actions a.submenu-link.large {
   padding-right: 60px;
 }
+
+/* Блок «Избранные» вставляется скриптом прямо в nav без обёртки .cheats-group,
+   поэтому нижний отступ задаём ему отдельно — как у остальных групп (22px).
+   Селектор попадает только в контейнер избранного: остальные .list-grid
+   лежат внутри .cheats-group и прямыми детьми nav не являются. */
+html.nsort-page nav[aria-label="Список нормативных документов"] > .list-grid {
+  margin-bottom: 22px;
+}

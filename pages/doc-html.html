@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Документ — СМП-103</title>
+  <meta name="theme-color" content="#7A1F2B">
+
+  <script src="../js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/cheatsheet.css">
+  <link rel="stylesheet" href="../css/doc-search.css">
+  <link rel="stylesheet" href="../css/doc-toc.css">
+
+  <link rel="icon" href="../icons/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <style>
+    /* Длинные названия документов: переносим на несколько строк */
+    .docmd-title {
+      white-space: normal;
+      line-height: 1.25;
+      font-size: 0.95rem;
+    }
+    @media (max-width: 480px) {
+      .docmd-title { font-size: 0.85rem; }
+    }
+    .docmd-error {
+      padding: 20px 16px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Картинки в документе: клик открывает полноэкранный просмотр */
+    #docMdContent img { cursor: zoom-in; max-width: 100%; height: auto; }
+
+    /* SVG с чёрным текстом: в тёмной теме чёрное становится белым */
+    [data-theme="dark"] img.docmd-svg-invert {
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    /* Inline SVG: адаптивность */
+    #docMdContent svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      cursor: zoom-in;
+    }
+
+    /* Inline SVG: инверсия в тёмной теме */
+    [data-theme="dark"] #docMdContent svg {
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    /* Лайтбокс для inline SVG */
+    .docmd-lightbox-stage svg {
+      max-width: 100%;
+      max-height: 100%;
+      user-select: none;
+    }
+
+    [data-theme="dark"] .docmd-lightbox-stage svg {
+      filter: invert(1) hue-rotate(180deg);
+    }
+
+    /* ===== Полноэкранный просмотр картинки ===== */
+    .docmd-lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+    }
+    .docmd-lightbox[hidden] { display: none; }
+
+    .docmd-lightbox-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      padding-top: calc(10px + env(safe-area-inset-top));
+      color: #1a1a1a;
+    }
+    .docmd-lightbox-bar span {
+      min-width: 52px;
+      text-align: center;
+      font-size: 0.85rem;
+    }
+    .docmd-lightbox-btn {
+      width: 40px;
+      height: 40px;
+      border: 0;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.08);
+      color: #1a1a1a;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+    .docmd-lightbox-btn:active { background: rgba(0, 0, 0, 0.16); }
+    .docmd-lightbox-close { margin-left: auto; }
+
+    [data-theme="dark"] .docmd-lightbox { background: #151012; }
+    [data-theme="dark"] .docmd-lightbox-bar { color: #fff; }
+    [data-theme="dark"] .docmd-lightbox-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+    [data-theme="dark"] .docmd-lightbox-btn:active { background: rgba(255, 255, 255, 0.28); }
+
+    .docmd-lightbox-stage {
+      flex: 1;
+      overflow: hidden;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .docmd-lightbox-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .docmd-lightbox-stage img.is-pannable { cursor: grab; }
+
+    /* Индикатор загрузки (спиннер) */
+    .docmd-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      color: var(--muted, #888);
+      font-size: 0.95rem;
+    }
+    .docmd-spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(122, 31, 43, 0.15);
+      border-top-color: #7A1F2B;
+      border-radius: 50%;
+      animation: docmd-spin 0.8s linear infinite;
+      margin-bottom: 16px;
+    }
+    [data-theme="dark"] .docmd-spinner {
+      border-color: rgba(255, 255, 255, 0.15);
+      border-top-color: #ffffff;
+    }
+    @keyframes docmd-spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+
+<body class="doc-page">
+  <header class="page-header">
+    <button type="button" class="back-button" data-back data-back-fallback="normative-base.html" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <h1 class="page-title-centered docmd-title" id="docMdTitle">Документ</h1>
+    <div class="doc-header-actions">
+      <button type="button" class="doc-action-btn docmd-fav-btn" id="docFavBtn" aria-label="Добавить в избранное" title="Добавить в избранное" aria-pressed="false">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 17.3l-6.18 3.7 1.64-7.03L2 9.24l7.19-.61L12 2l2.81 6.63L22 9.24l-5.46 4.73L18.18 21z"
+                stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button type="button" class="doc-action-btn docmd-toc-btn" id="docTocBtn" aria-label="Оглавление" title="Оглавление" hidden>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6h16M4 12h10M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <button type="button" class="doc-action-btn docmd-search-btn" id="docSearchBtn" aria-label="Поиск в документе" title="Поиск">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+          <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- Панель поиска внутри документа -->
+    <div class="docmd-search-bar" id="docmdSearchBar" hidden>
+      <input type="search" id="docmdSearchInput" class="docmd-search-input"
+             placeholder="Поиск в документе…" autocomplete="off"
+             autocapitalize="off" spellcheck="false" aria-label="Поиск в документе">
+      <span class="docmd-search-count" id="docmdSearchCount" aria-live="polite"></span>
+      <button type="button" class="docmd-search-nav" id="docmdSearchPrev" aria-label="Предыдущее совпадение">▲</button>
+      <button type="button" class="docmd-search-nav" id="docmdSearchNext" aria-label="Следующее совпадение">▼</button>
+      <button type="button" class="docmd-search-close" id="docmdSearchClose" aria-label="Закрыть поиск">✕</button>
+    </div>
+    <div class="docmd-toc-backdrop" id="docmdTocBackdrop" hidden></div>
+    <div class="docmd-toc-panel" id="docmdTocPanel" hidden>
+      <nav class="docmd-toc-list" id="docmdTocList" aria-label="Оглавление документа"></nav>
+    </div>
+    <div class="drug-content" id="docMdContent">
+      <p class="docmd-error">Загрузка документа…</p>
+    </div>
+  </main>
+
+  <!-- Полноэкранный просмотр картинки -->
+  <div class="docmd-lightbox" id="docmdLightbox" hidden>
+    <div class="docmd-lightbox-bar">
+      <button type="button" class="docmd-lightbox-btn" id="docmdZoomOut" aria-label="Уменьшить">−</button>
+      <span id="docmdZoomLabel">100%</span>
+      <button type="button" class="docmd-lightbox-btn" id="docmdZoomIn" aria-label="Увеличить">+</button>
+      <button type="button" class="docmd-lightbox-btn docmd-lightbox-close" id="docmdLightboxClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="docmd-lightbox-stage" id="docmdLightboxStage">
+      <img id="docmdLightboxImg" alt="">
+    </div>
+  </div>
+
+  <script src="../js/core/theme.js"></script>
+  <script src="../js/core/back.js"></script>
+  <script src="../js/core/doc-search.js"></script>
+  <script>
+    // ===== Выпадающее оглавление документа =====
+    (function () {
+      "use strict";
+
+      var toggleBtn, panelEl, listEl, backdropEl;
+      var headings = [];
+      var scrollTick = false;
+
+      function offsetTop() {
+        var h = document.querySelector(".page-header");
+        var bar = document.getElementById("docmdSearchBar");
+        var off = h ? h.offsetHeight : 0;
+        if (bar && !bar.hidden) off += bar.offsetHeight + 12;
+        return off + 8;
+      }
+
+      function isOpen() { return panelEl && !panelEl.hidden; }
+
+      function open() {
+        if (!panelEl) return;
+        var h = document.querySelector(".page-header");
+        panelEl.style.top = (h ? h.offsetHeight : 0) + 8 + "px";
+        panelEl.hidden = false;
+        if (backdropEl) backdropEl.hidden = false;
+        document.body.classList.add("modal-open");
+        toggleBtn.classList.add("docmd-toc-btn-active");
+        syncActive();
+      }
+      function close() {
+        if (!panelEl) return;
+        panelEl.hidden = true;
+        if (backdropEl) backdropEl.hidden = true;
+        document.body.classList.remove("modal-open");
+        toggleBtn.classList.remove("docmd-toc-btn-active");
+      }
+      function toggle() { isOpen() ? close() : open(); }
+
+      // Строим оглавление из h2/h3/h4 загруженного фрагмента
+      function buildToc() {
+        var contentEl = document.getElementById("docMdContent");
+        if (!contentEl || !toggleBtn || !listEl) return;
+        headings = [];
+        var nodes = contentEl.querySelectorAll("h2, h3, h4");
+        if (!nodes.length) {
+          toggleBtn.hidden = true;
+          listEl.innerHTML = "";
+          return;
+        }
+        toggleBtn.hidden = false;
+
+        var html = "";
+        Array.prototype.forEach.call(nodes, function (h, i) {
+          if (!h.id) h.id = "doc-toc-" + i;
+          var lv = h.tagName === "H2" ? 1 : h.tagName === "H3" ? 2 : 3;
+          headings.push({ el: h, id: h.id });
+          html += '<button type="button" class="docmd-toc-item l' + lv + '" data-target="' + h.id + '">' +
+            h.textContent.trim() + "</button>";
+        });
+        listEl.innerHTML = html;
+      }
+
+      function setActive(id) {
+        var items = listEl.querySelectorAll(".docmd-toc-item");
+        Array.prototype.forEach.call(items, function (b) {
+          b.classList.toggle("docmd-toc-active", b.getAttribute("data-target") === id);
+        });
+      }
+
+      // Подсветка текущего раздела при прокрутке
+      function syncActive() {
+        if (!headings.length) return;
+        var off = offsetTop() + 4;
+        var current = headings[0].id;
+        for (var i = 0; i < headings.length; i++) {
+          if (headings[i].el.getBoundingClientRect().top <= off) current = headings[i].id;
+        }
+        setActive(current);
+        var act = listEl.querySelector(".docmd-toc-active");
+        if (act && isOpen() && act.scrollIntoView) act.scrollIntoView({ block: "nearest" });
+      }
+
+      function goTo(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        close();
+        var y = el.getBoundingClientRect().top + window.pageYOffset - offsetTop();
+        window.scrollTo({ top: Math.max(y, 0), behavior: "smooth" });
+        setActive(id);
+      }
+
+      function init() {
+        toggleBtn = document.getElementById("docTocBtn");
+        panelEl = document.getElementById("docmdTocPanel");
+        listEl = document.getElementById("docmdTocList");
+        backdropEl = document.getElementById("docmdTocBackdrop");
+        if (!toggleBtn || !panelEl || !listEl) return;
+
+        toggleBtn.addEventListener("click", function (e) { e.stopPropagation(); toggle(); });
+        panelEl.addEventListener("click", function (e) {
+          var item = e.target.closest(".docmd-toc-item");
+          if (item) goTo(item.getAttribute("data-target"));
+        });
+        if (backdropEl) {
+          backdropEl.addEventListener("click", close);
+        }
+        document.addEventListener("click", function (e) {
+          if (isOpen() && !panelEl.contains(e.target) && e.target !== toggleBtn && e.target !== backdropEl) close();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && isOpen()) close();
+        });
+        window.addEventListener("scroll", function () {
+          if (scrollTick) return;
+          scrollTick = true;
+          requestAnimationFrame(function () { scrollTick = false; syncActive(); });
+        }, { passive: true });
+
+        document.addEventListener("doc:contentready", buildToc);
+        buildToc();
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+  </script>
+  <script src="../js/core/sw-register.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var titleEl = document.getElementById("docMdTitle");
+      var contentEl = document.getElementById("docMdContent");
+
+      function showError(msg) {
+        contentEl.innerHTML = '<p class="docmd-error">' + msg + "</p>";
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var file = params.get("file") || "";
+
+      // Безопасность: только имя файла — латиница, цифры, дефис, .html
+      if (!/^[a-z0-9-]+\.html$/i.test(file)) {
+        showError("Документ не указан.");
+        return;
+      }
+
+      // Показываем спиннер сразу
+      contentEl.innerHTML = '<div class="docmd-loader"><div class="docmd-spinner"></div>Загрузка документа…</div>';
+
+      fetch("../docs/" + file)
+        .then(function (resp) {
+          if (!resp.ok) throw new Error("HTTP " + resp.status);
+          return resp.text();
+        })
+        .then(function (html) {
+          // Заголовок: параметр ?title= или первый <h1>/<h2> в фрагменте
+          // DOMParser не загружает картинки — в отличие от innerHTML
+          var title = params.get("title");
+          if (!title) {
+            var doc = new DOMParser().parseFromString(html, "text/html");
+            var h = doc.querySelector("h1, h2");
+            if (h) title = h.textContent.trim();
+          }
+          if (title) {
+            titleEl.textContent = title;
+            document.title = title + " — СМП-103";
+          }
+
+          // Картинки: правим пути вида "img/...", "./img/...", "docs/img/..."
+          // ПРЯМО В СТРОКЕ до вставки в DOM — иначе браузер делает лишний 404-запрос
+          html = html.replace(
+            /(<img\b[^>]*?\ssrc\s*=\s*(["']))(?!(?:https?:|\/|data:|\.\.\/))(?:\.\/)?(?:docs\/)?img\//gi,
+            "$1../docs/img/"
+          );
+
+          // Вставляем HTML-фрагмент как есть (без парсинга Markdown)
+          contentEl.innerHTML = html;
+
+          // Страховка: если остались относительные пути — приводим к ../docs/img/
+          // (убираем ведущий "img/", чтобы не получить "img/img/")
+          contentEl.querySelectorAll("img").forEach(function (img) {
+            var src = img.getAttribute("src") || "";
+            if (!/^(https?:|\/|data:|\.\.\/)/i.test(src)) {
+              var clean = src.replace(/^(?:\.\/)?(?:docs\/)?img\//i, "");
+              img.src = "../docs/img/" + clean;
+            }
+            // SVG инвертируется в тёмной теме
+            if (/\.svg(\?|$)/i.test(img.src)) {
+              img.classList.add("docmd-svg-invert");
+            }
+          });
+
+          // Inline SVG: адаптивность
+          contentEl.querySelectorAll("svg").forEach(function (svg) {
+            if (!svg.getAttribute("viewBox") && svg.getAttribute("width") && svg.getAttribute("height")) {
+              var w = svg.getAttribute("width");
+              var h = svg.getAttribute("height");
+              svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+            }
+            svg.removeAttribute("width");
+            svg.removeAttribute("height");
+          });
+
+          // Сигнал оглавлению: контент вставлен, можно строить список
+          var evt;
+          try { evt = new CustomEvent("doc:contentready"); }
+          catch (e) { evt = document.createEvent("Event"); evt.initEvent("doc:contentready", false, false); }
+          document.dispatchEvent(evt);
+        })
+        .catch(function () {
+          showError("Не удалось загрузить документ. Проверьте подключение к интернету и обновите приложение.");
+        });
+    })();
+  </script>
+
+  <script>
+    // ===== Полноэкранный просмотр картинок =====
+    (function () {
+      "use strict";
+
+      var contentEl = document.getElementById("docMdContent");
+      var lb = document.getElementById("docmdLightbox");
+      var lbImg = document.getElementById("docmdLightboxImg");
+      var stage = document.getElementById("docmdLightboxStage");
+      var zoomLabel = document.getElementById("docmdZoomLabel");
+      if (!contentEl || !lb || !lbImg || !stage) return;
+
+      var scale = 1, tx = 0, ty = 0;
+      var pointers = new Map();
+      var lastDist = 0, lastMid = null;
+
+      function apply() {
+        if (scale <= 1.01) { scale = Math.max(scale, 0.2); if (scale <= 1.01) { scale = 1; tx = 0; ty = 0; } }
+        lbImg.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale + ")";
+        lbImg.classList.toggle("is-pannable", scale > 1);
+        if (zoomLabel) zoomLabel.textContent = Math.round(scale * 100) + "%";
+      }
+
+      function setScale(s) {
+        scale = Math.min(8, Math.max(0.2, s));
+        if (scale <= 1) { tx = 0; ty = 0; }
+        apply();
+      }
+
+      function open(img) {
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt || "";
+        lbImg.classList.toggle("docmd-svg-invert", img.classList.contains("docmd-svg-invert"));
+        scale = 1; tx = 0; ty = 0;
+        apply();
+        lb.hidden = false;
+        document.body.classList.add("modal-open");
+      }
+
+      function close() {
+        lb.hidden = true;
+        document.body.classList.remove("modal-open");
+        pointers.clear();
+        
+        var stage = document.getElementById("docmdLightboxStage");
+        var lbImg = document.getElementById("docmdLightboxImg");
+        stage.innerHTML = "";
+        stage.appendChild(lbImg);
+        lbImg.style.display = "";
+      }
+
+      contentEl.addEventListener("click", function (e) {
+        var img = e.target.closest("img");
+        if (img) { e.preventDefault(); open(img); return; }
+        
+        // Inline SVG
+        var svg = e.target.closest("svg");
+        if (svg && svg.parentElement.id === "docMdContent") {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          var svgClone = svg.cloneNode(true);
+          svgClone.removeAttribute("class");
+          
+          var stage = document.getElementById("docmdLightboxStage");
+          var lbImg = document.getElementById("docmdLightboxImg");
+          lbImg.style.display = "none";
+          stage.innerHTML = "";
+          stage.appendChild(svgClone);
+          
+          document.getElementById("docmdLightbox").hidden = false;
+          document.body.classList.add("modal-open");
+        }
+      });
+
+      document.getElementById("docmdLightboxClose").addEventListener("click", close);
+      document.getElementById("docmdZoomIn").addEventListener("click", function () { setScale(scale * 1.25); });
+      document.getElementById("docmdZoomOut").addEventListener("click", function () { setScale(scale / 1.25); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !lb.hidden) close();
+      });
+
+      stage.addEventListener("click", function (e) {
+        if (e.target === stage) close();
+      });
+
+      stage.addEventListener("dblclick", function (e) {
+        e.preventDefault();
+        if (scale > 1.01) { setScale(1); } else { setScale(2.5); }
+      });
+
+      stage.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        setScale(scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2));
+      }, { passive: false });
+
+      function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+      function mid(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+
+      stage.addEventListener("pointerdown", function (e) {
+        stage.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pointers.size === 2) {
+          var p = Array.from(pointers.values());
+          lastDist = dist(p[0], p[1]);
+          lastMid = mid(p[0], p[1]);
+        }
+      });
+
+      stage.addEventListener("pointermove", function (e) {
+        if (!pointers.has(e.pointerId)) return;
+        var prev = pointers.get(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (pointers.size === 1 && scale > 1) {
+          tx += e.clientX - prev.x;
+          ty += e.clientY - prev.y;
+          apply();
+        } else if (pointers.size === 2) {
+          var p = Array.from(pointers.values());
+          var d = dist(p[0], p[1]);
+          var m = mid(p[0], p[1]);
+          if (lastDist > 0) setScale(scale * d / lastDist);
+          tx += m.x - lastMid.x;
+          ty += m.y - lastMid.y;
+          lastDist = d;
+          lastMid = m;
+          apply();
+        }
+      });
+
+      function endPointer(e) {
+        pointers.delete(e.pointerId);
+        lastDist = 0;
+      }
+      stage.addEventListener("pointerup", endPointer);
+      stage.addEventListener("pointercancel", endPointer);
+    })();
+    
+  </script>
+  <script src="../js/core/table-row-highlight.js"></script>
+  <script src="../js/core/doc-favorite.js"></script>
+</body>
+</html>

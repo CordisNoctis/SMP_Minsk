@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Организация СМП г. Минска — СМП-103</title>
+  <meta name="theme-color" content="#7A1F2B">
+
+  <script src="../js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="../css/calculators-common.css">
+  <link rel="stylesheet" href="../css/calculators-list.css">
+  <link rel="stylesheet" href="../css/normative-sort.css">
+  <link rel="stylesheet" href="../css/groups.css">
+  <link rel="icon" href="../icons/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+</head>
+
+<body>
+  <header class="page-header">
+    <button type="button" class="back-button" data-back data-back-fallback="cheatsheets.html" aria-label="Назад">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+    <h1 class="page-title-centered">Организация СМП</h1>
+    <span class="header-spacer" aria-hidden="true"></span>
+  </header>
+
+  <main class="page">
+    <nav id="orgNav" aria-label="Список организаций СМП"></nav>
+  </main>
+
+  <script>
+    window.SMP = window.SMP || {};
+    window.SMP.orgDirectoryConfig = {
+      listKey: "stations",
+      favKey: "smp-org-fav-stations",
+      usageKey: "smp-org-usage-stations",
+      searchPlaceholder: "Поиск организации или адреса...",
+      groupEmoji: "🚑",
+      data: function () { return window.SMP.orgStations; },
+      groupOf: function (it) {
+        if (it.mgmt) return { label: "Вышестоящая организация", emoji: "🏛️" };
+        return it.district ? it.district + " район" : "Прочее";
+      }
+    };
+  </script>
+  <script src="../js/core/theme.js"></script>
+  <script src="../js/core/back.js"></script>
+  <script src="../js/cheats/org-stations.js"></script>
+  <script src="../js/core/org-directory.js"></script>
+  <script src="../js/core/menu-groups.js"></script>
+  <script src="../js/core/sw-register.js"></script>
+</body>
+</html>

@@ -194,6 +194,7 @@
     if (filtered.length === 0) {
       listEl.innerHTML = "";
       emptyEl.hidden = false;
+      document.dispatchEvent(new CustomEvent("menu:contentready"));
       return;
     }
 
@@ -209,13 +210,14 @@
     if (favCards.length > 0) {
       html += '<div class="calc-group-title">⭐ Избранные</div>';
       html += renderCards(favCards, favorites);
-      if (restCards.length > 0) {
-        html += '<div class="calc-group-title">Все калькуляторы</div>';
-      }
     }
-    html += renderCards(sortList(restCards), favorites);
+    if (restCards.length > 0) {
+      html += '<div class="calc-group-title">Все калькуляторы</div>';
+      html += renderCards(sortList(restCards), favorites);
+    }
 
     listEl.innerHTML = html;
+    document.dispatchEvent(new CustomEvent("menu:contentready"));
   }
 
   // ===== СВОДКА ФИЛЬТРОВ =====

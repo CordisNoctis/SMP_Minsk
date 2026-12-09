@@ -238,21 +238,33 @@
       "border:0;border-radius:12px;background:var(--accent);color:#fff;" +
       "font:inherit;font-weight:800;font-size:0.95rem;cursor:pointer;}" +
 
-    /* ===== Мини-плашка внизу экрана ===== */
+    /* ===== Плашка установки вверху экрана ===== */
     "#installNotice{" +
-      "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));" +
-      "z-index:90;display:flex;align-items:center;gap:10px;" +
+      "position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));" +
+      "z-index:130;display:grid;grid-template-columns:auto 1fr auto auto;" +
+      "grid-template-areas:\"icon text actions close\";align-items:center;gap:10px;" +
       "padding:10px 12px;background:var(--card);border:1px solid var(--border);" +
-      "border-radius:14px;box-shadow:var(--shadow);}" +
+      "border-radius:14px;box-shadow:var(--shadow);" +
+      "animation:installNoticeIn .25s ease;}" +
     "#installNotice[hidden]{display:none;}" +
-    ".install-notice-text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;" +
+    "@keyframes installNoticeIn{from{opacity:0;transform:translateY(-12px);}to{opacity:1;transform:none;}}" +
+    ".install-notice-icon{grid-area:icon;width:40px;height:40px;border-radius:10px;}" +
+    ".install-notice-text{grid-area:text;min-width:0;display:flex;flex-direction:column;gap:2px;" +
       "font-size:0.78rem;line-height:1.3;color:var(--muted);}" +
     ".install-notice-text b{font-size:0.85rem;color:var(--text);}" +
-    ".install-notice-btn{flex-shrink:0;border:0;border-radius:10px;background:var(--accent);" +
+    ".install-notice-actions{grid-area:actions;display:flex;align-items:center;gap:8px;}" +
+    ".install-notice-btn{border:0;border-radius:10px;background:var(--accent);" +
       "color:#fff;font:inherit;font-weight:800;font-size:0.8rem;padding:9px 12px;cursor:pointer;}" +
     ".install-notice-btn.secondary{background:var(--menu-icon-bg);color:var(--text);font-weight:700;}" +
-    ".install-notice-close{flex-shrink:0;border:0;background:transparent;color:var(--muted);" +
-      "width:28px;height:28px;border-radius:8px;font-size:15px;cursor:pointer;}";
+    ".install-notice-close{grid-area:close;border:0;background:transparent;color:var(--muted);" +
+      "width:28px;height:28px;border-radius:8px;font-size:15px;cursor:pointer;}" +
+    /* Мобильная версия: две кнопки строкой под надписью */
+    "@media (max-width:640px){" +
+      "#installNotice{grid-template-columns:auto 1fr auto;" +
+        "grid-template-areas:\"icon text close\" \"actions actions actions\";row-gap:10px;}" +
+      ".install-notice-actions .install-notice-btn{flex:1;padding:10px 12px;}" +
+      "#installNoticeInstallBtn[hidden]{display:block;}" +
+    "}";
 
   var activeTab = null;
   var deferredPrompt = null;
@@ -290,6 +302,9 @@
     var modalBtn = document.getElementById("installPromptBtn");
     var modal = document.getElementById("installPromptModal");
     if (modalBtn && modal && !modal.hidden) modalBtn.hidden = false;
+
+    // Браузер подтвердил возможность установки — показываем верхнюю плашку
+    maybeShowNotice();
   });
 
   window.addEventListener("appinstalled", function () {
@@ -298,7 +313,8 @@
   });
 
   function nativeInstall() {
-    if (!deferredPrompt) return;
+    // Браузер без нативного prompt (iOS/Safari и др.) — пошаговая инструкция для текущей ОС
+    if (!deferredPrompt) { openModal(); return; }
     deferredPrompt.prompt();
     deferredPrompt.userChoice.then(function (choice) {
       if (choice && choice.outcome === "accepted") {
@@ -347,7 +363,7 @@
           '<button type="button" class="modal-close" data-install-close aria-label="Закрыть">×</button>' +
         '</header>' +
         '<div class="modal-body">' +
-          '<p class="ip-note">«СМП Минск» можно установить как обычное приложение: ' +
+          '<p class="ip-note">«СМП-103: протоколы и шпаргалки» можно установить как обычное приложение: ' +
             'ярлык на экране или в меню, запуск без адресной строки, полноценная работа офлайн. ' +
             'Выберите вашу систему — ниже пошаговая инструкция.</p>' +
           '<button type="button" id="installPromptBtn" hidden>📲 Установить</button>' +
@@ -439,13 +455,17 @@
     notice.className = "install-notice";
     notice.setAttribute("role", "status");
     notice.hidden = true;
+    var base = window.location.pathname.indexOf("/pages/") !== -1 ? "../" : "./";
     notice.innerHTML =
+      '<img class="install-notice-icon" src="' + base + 'icons/icon-192.png" alt="" aria-hidden="true">' +
       '<div class="install-notice-text">' +
-        '<b>📲 Установите приложение</b>' +
-        '<span>Ярлык на экране, запуск без браузера, работа офлайн.</span>' +
+        '<b>СМП-103</b>' +
+        '<span>Установить приложение — ярлык на экране и работа офлайн.</span>' +
       '</div>' +
-      '<button type="button" class="install-notice-btn" id="installNoticeInstallBtn" hidden>Установить</button>' +
-      '<button type="button" class="install-notice-btn secondary" id="installNoticeHowBtn">Как установить</button>' +
+      '<div class="install-notice-actions">' +
+        '<button type="button" class="install-notice-btn" id="installNoticeInstallBtn" hidden>Установить</button>' +
+        '<button type="button" class="install-notice-btn secondary" id="installNoticeHowBtn">Инструкция</button>' +
+      '</div>' +
       '<button type="button" class="install-notice-close" id="installNoticeCloseBtn" aria-label="Скрыть">✕</button>';
     document.body.appendChild(notice);
 

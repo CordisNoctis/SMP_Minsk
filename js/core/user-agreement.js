@@ -8,7 +8,7 @@
 
   var LS_KEY = "smp_ua_consent";
   var UA_REV = "1.0";                 // ↑ ручное принудительное пере-согласие
-  var DOC_URL = "docs/user-agreement.md";
+  var DOC_URL = "docs/user-agreement.html";
 
   var overlay = null;
   var els = {};
@@ -154,14 +154,11 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         return r.text();
       })
-      .then(function (md) {
-        currentHash = fnv1a(md);
-        var html = (window.SMP && window.SMP.markdown)
-          ? window.SMP.markdown.parse(md)
-          : "<pre>" + md + "</pre>";
+      .then(function (html) {
+        currentHash = fnv1a(html);
         els.body.innerHTML = html;
         els.body.scrollTop = 0;
-        checkScroll();   // вдруг текст влез без прокрутки (большой экран)
+        checkScroll();
       })
       .catch(function () {
         els.body.innerHTML =

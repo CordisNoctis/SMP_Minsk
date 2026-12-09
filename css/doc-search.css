@@ -5,24 +5,8 @@
 
 /* Кнопка поиска: абсолютно поверх шапки (над spacer),
    чтобы НЕ занимать место в flex-потоке и не растягивать шапку */
-.docmd-search-btn {
-  position: absolute;
-  right: 10px;
-  top: calc(50% - 20px);
-  width: 40px;
-  height: 40px;
-  margin: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--menu-icon-bg);
-  color: var(--text);
-  font-size: 1.05rem;
-  cursor: pointer;
-  z-index: 2;
-  transition: transform 0.1s ease, background 0.15s ease;
-}
-.docmd-search-btn:active { transform: scale(0.94); }
-.docmd-search-btn-active { background: var(--accent); color: #fff; }
+/* Стили кнопки перенесены в .doc-action-btn (layout.css).
+   Здесь оставлены только модификаторы состояния. */
 
 .docmd-search-bar {
   position: sticky;

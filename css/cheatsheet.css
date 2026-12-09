@@ -97,6 +97,13 @@
   margin-bottom: 0;
 }
 
+/* Списки — выравнивание по ширине, как абзацы */
+.drug-content ol li,
+.drug-content ul li {
+  text-align: justify;
+  hyphens: auto;
+}
+
 .drug-content strong {
   font-weight: 800;
   color: var(--text);
@@ -228,60 +235,54 @@
   border-bottom: 0;
 }
 
-.drug-content tbody tr:hover {
-  background: var(--menu-icon-bg);
+/* Подсветка строк с учётом rowspan (управляется через JS) */
+.drug-content tbody tr.row-highlight {
+  background-color: var(--menu-icon-bg) !important;
+  transition: background-color 0.12s ease;
 }
 
-/* ===== Адаптивные таблицы (карточный вид на мобильных) ===== */
+[data-theme="dark"] .drug-content tbody tr.row-highlight {
+  background-color: #333 !important;
+}
 
-@media (max-width: 520px) {
-  .drug-content table,
-  .drug-content thead,
-  .drug-content tbody,
-  .drug-content tr,
-  .drug-content th,
-  .drug-content td {
+/* Заголовки разделов внутри таблиц (colspan-строки) */
+.drug-content table td.section-title {
+  background: var(--menu-icon-bg, #f0f0f0);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border, #ddd);
+}
+[data-theme="dark"] .drug-content table td.section-title {
+  background: #333;
+}
+
+/* ===== Мобильные таблицы: горизонтальная прокрутка вместо карточек ===== */
+@media (max-width: 600px) {
+  .drug-content .table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent) var(--menu-icon-bg);
+  }
+
+  .drug-content .table-scroll::-webkit-scrollbar { height: 6px; }
+  .drug-content .table-scroll::-webkit-scrollbar-track { background: var(--menu-icon-bg); border-radius: 999px; }
+  .drug-content .table-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+
+  .drug-content .table-scroll table {
+    min-width: 860px;
+  }
+
+  /* Подсказка под таблицей */
+  .drug-content .table-scroll::after {
+    content: "↔ прокрутите таблицу";
     display: block;
-    width: 100%;
-  }
-
-  .drug-content thead {
-    position: absolute;
-    left: -9999px;
-  }
-
-  .drug-content table {
-    border: 0;
-    background: transparent;
-  }
-
-  .drug-content tr {
-    margin-bottom: 10px;
-    padding: 10px 12px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-  }
-
-  .drug-content td {
-    padding: 4px 0;
-    border: 0;
-    border-bottom: 1px dashed var(--border);
-  }
-
-  .drug-content td:last-child {
-    border-bottom: 0;
-  }
-
-  .drug-content td::before {
-    content: attr(data-label);
-    display: block;
-    font-weight: 700;
-    font-size: 0.78rem;
+    font-size: 0.7rem;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    margin-bottom: 2px;
+    text-align: center;
+    padding-top: 6px;
   }
 }
 
@@ -374,4 +375,376 @@
 
 .drug-content a:active {
   opacity: 0.7;
+}
+
+/* ===== Единые компоненты HTML-документов (внутри .drug-content) ===== */
+
+/* Шапка документа */
+.drug-content .doc-header {
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--accent);
+}
+.drug-content .doc-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.3;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.drug-content .doc-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.drug-content .doc-meta strong { color: var(--text); }
+
+/* Предупреждения: .alert — алиас .drug-alert (единый вид) */
+.drug-content .alert {
+  margin: 14px 0;
+  padding: 12px 14px;
+  background: #fff3e0;
+  border-left: 4px solid #e65100;
+  border-radius: 10px;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+[data-theme="dark"] .drug-content .alert {
+  background: rgba(230, 81, 0, 0.18);
+  border-left-color: #ff9800;
+}
+.drug-content .alert strong { color: #bf360c; }
+[data-theme="dark"] .drug-content .alert strong { color: #ffb74d; }
+.drug-content .alert p { margin: 0; text-align: left; }
+
+/* Чекбоксы (□) */
+.drug-content .checkbox {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid var(--muted);
+  border-radius: 3px;
+  margin: 0 5px 0 2px;
+  vertical-align: -2px;
+  background: var(--card);
+}
+
+/* Поля для заполнения */
+.drug-content .field {
+  display: inline-block;
+  min-width: 90px;
+  border-bottom: 1px solid var(--muted);
+  margin: 0 4px;
+  color: var(--muted);
+}
+
+/* ===== Официальные формы (бумажные бланки): единый вид во всех документах ===== */
+
+.drug-content .doc-sheet {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0;
+  color: var(--text);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.drug-content .sheet-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.drug-content .sheet-org { flex: 1 1 45%; min-width: 0; }
+.drug-content .org-line { border-bottom: 1px solid currentColor; height: 18px; margin-top: 18px; }
+.drug-content .org-caption { font-size: 0.66rem; text-align: center; margin-top: 2px; color: var(--muted); }
+.drug-content .sheet-approval { flex: 0 0 auto; text-align: left; font-size: 0.72rem; }
+.drug-content .form-number { text-align: right; margin-bottom: 8px; font-weight: 700; }
+
+.drug-content .sheet-title { text-align: center; margin: 14px 0; }
+.drug-content .sheet-title-main {
+  display: block; font-weight: 800; text-transform: uppercase;
+  font-size: 0.95rem; letter-spacing: 0.04em;
+}
+.drug-content .sheet-title-sub { display: block; font-weight: 700; font-size: 0.85rem; }
+
+.drug-content .sheet-meta {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 16px; flex-wrap: wrap; margin: 12px 0; padding: 0 8px; font-size: 0.75rem;
+}
+.drug-content .sheet-meta p { margin: 4px 0; text-align: left; }
+
+/* Горизонтальная прокрутка широких бланков на мобильных */
+.drug-content .table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--menu-icon-bg);
+}
+.drug-content .table-scroll::-webkit-scrollbar { height: 8px; }
+.drug-content .table-scroll::-webkit-scrollbar-track { background: var(--menu-icon-bg); border-radius: 999px; }
+.drug-content .table-scroll::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 999px; }
+.drug-content .table-hint { display: none; font-size: 0.7rem; color: var(--muted); margin: 6px 0; text-align: left; }
+
+.drug-content .form-grid {
+  width: 100%; border-collapse: collapse; table-layout: fixed;
+  font-size: 0.68rem; margin: 0;
+}
+.drug-content .form-grid th,
+.drug-content .form-grid td {
+  border: 1px solid var(--muted);
+  padding: 5px 4px; text-align: center; vertical-align: middle; word-wrap: break-word;
+}
+.drug-content .form-grid th { font-weight: 600; background: var(--menu-icon-bg); }
+.drug-content .form-grid .col-num td { font-size: 0.62rem; padding: 2px; color: var(--muted); background: transparent; }
+.drug-content .form-grid .empty-row td { height: 26px; }
+
+.drug-content .sheet-footnote { margin-top: 8px; font-size: 0.72rem; text-indent: 20px; text-align: justify; }
+.drug-content .sheet-divider { border: 0; border-top: 1px dashed var(--border); margin: 18px 0; }
+
+@media (max-width: 700px) {
+  .drug-content .table-hint { display: block; }
+  .drug-content .form-grid { min-width: 820px; }
+  .drug-content .form-grid.form-grid--right { min-width: 760px; }
+}
+
+/* Очень широкие журнальные таблицы (11–14 граф): гарантированная прокрутка */
+.drug-content .form-grid--wide { min-width: 1080px; }
+
+/* Бланки НЕ превращаются в карточки на мобильных: остаются таблицей с прокруткой */
+@media (max-width: 520px) {
+  .drug-content .form-grid { display: table; border: 1px solid var(--border); background: var(--card); }
+  .drug-content .form-grid thead { display: table-header-group; position: static; left: auto; }
+  .drug-content .form-grid tbody { display: table-row-group; }
+  .drug-content .form-grid tr { display: table-row; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; }
+  .drug-content .form-grid th,
+  .drug-content .form-grid td { display: table-cell; width: auto; padding: 5px 4px; border: 1px solid var(--muted); }
+  .drug-content .form-grid td::before { content: none; }
+  .drug-content .form-grid .empty-row td { height: 26px; }
+}
+
+/* Печать: альбомная страница, чистый бланк без интерфейса приложения */
+@media print {
+  @page { size: landscape; margin: 10mm; }
+  .page-header, .docmd-search-bar, .docmd-toc-panel, .docmd-lightbox { display: none !important; }
+  .drug-content { border: 0; box-shadow: none; padding: 0; background: #fff; }
+  .drug-content .doc-sheet { border: 0; padding: 0; background: #fff; color: #000; }
+  .drug-content .form-grid { min-width: 0 !important; font-size: 9px; }
+  .drug-content .form-grid th, .drug-content .form-grid td { border-color: #000; }
+  .drug-content .form-grid th { background: #fff; }
+  .drug-content .table-scroll { overflow: visible; }
+  .drug-content .table-hint { display: none; }
+  .drug-content .sheet-divider { page-break-after: always; border: 0; }
+}
+
+/* ===== Строки, чекбоксы и подписи бланков (карта вызова и т.п.) ===== */
+
+.drug-content .p-row { margin: 0 0 6px; font-size: 0.8rem; line-height: 1.55; text-align: justify; }
+.drug-content .line {
+  display: inline-block; border-bottom: 1px solid currentColor;
+  height: 1em; vertical-align: baseline; max-width: 100%; margin: 0 2px;
+}
+.drug-content .full-line { display: block; border-bottom: 1px solid currentColor; height: 1.2em; width: 100%; margin: 3px 0; }
+.drug-content .cb {
+  display: inline-block; width: 10px; height: 10px;
+  border: 1px solid currentColor; margin: 0 3px 0 4px; vertical-align: baseline; background: transparent;
+}
+.drug-content .caption { font-size: 0.66rem; line-height: 1.2; margin-top: 2px; color: var(--muted); text-align: center; }
+.drug-content .org-block { width: min(320px, 75%); margin: 0 0 12px; }
+.drug-content .oborot { text-align: right; font-size: 0.72rem; color: var(--muted); margin: 10px 0 6px; }
+.drug-content .sheet-approve-row { display: flex; justify-content: flex-end; margin: 6px 0; }
+.drug-content .sig-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.drug-content .sig-col { flex: 1 1 120px; min-width: 110px; text-align: center; }
+.drug-content .sheet-box { border-top: 1px solid currentColor; border-bottom: 1px solid currentColor; padding: 6px 2px; margin: 12px 0; }
+
+/* ===== Развороты бланков: две колонки + линия отреза ===== */
+
+.drug-content .sheet-cols { display: flex; gap: 10px; align-items: stretch; }
+.drug-content .sheet-col { min-width: 0; }
+.drug-content .sheet-col--left { flex: 1 1 58%; }
+.drug-content .sheet-col--right { flex: 1 1 39%; }
+.drug-content .cut-line {
+  flex: 0 0 auto; display: flex; align-items: center; justify-content: center;
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  border-left: 1px dashed currentColor; padding: 4px 2px;
+  font-size: 0.62rem; letter-spacing: 2px; color: var(--muted);
+}
+
+.drug-content .field-row {
+  display: flex; align-items: flex-end; flex-wrap: wrap; gap: 2px 4px;
+  margin: 0 0 4px; font-size: 0.78rem; line-height: 1.4; text-align: left;
+}
+.drug-content .field-label { white-space: normal; }
+.drug-content .line { flex: 1 1 40px; min-width: 30px; height: 12px; }
+.drug-content .line-full { display: block; width: 100%; height: 14px; border-bottom: 1px solid currentColor; margin: 0 0 4px; }
+.drug-content .line-fixed { display: inline-block; border-bottom: 1px solid currentColor; height: 12px; max-width: 100%; }
+.drug-content .sub-caption { font-size: 0.66rem; text-align: center; color: var(--muted); width: 100%; }
+.drug-content .header-meta { text-align: right; font-size: 0.7rem; font-weight: 700; margin: 0 0 6px; }
+.drug-content .header-meta-left { font-size: 0.7rem; margin: 0 0 8px; }
+
+/* ===== Бланк: горизонтальная прокрутка, как у таблиц ===== */
+:root{ --sheet-width: 1200px; }
+
+.drug-content .doc-sheet{
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--accent) var(--menu-icon-bg);
+}
+.drug-content .doc-sheet::-webkit-scrollbar{ height:8px; }
+.drug-content .doc-sheet::-webkit-scrollbar-track{ background:var(--menu-icon-bg); border-radius:999px; }
+.drug-content .doc-sheet::-webkit-scrollbar-thumb{ background:var(--accent); border-radius:999px; }
+
+/* Расчётную ширину держат только верхнеуровневые блоки бланка */
+.drug-content .doc-sheet > .sheet-top,
+.drug-content .doc-sheet > .sheet-approve-row,
+.drug-content .doc-sheet > .form-number,
+.drug-content .doc-sheet > .sheet-title,
+.drug-content .doc-sheet > .sheet-meta,
+.drug-content .doc-sheet > .p-row,
+.drug-content .doc-sheet > .field-row,
+.drug-content .doc-sheet > .line-full,
+.drug-content .doc-sheet > .sheet-cols,
+.drug-content .doc-sheet > .oborot,
+.drug-content .doc-sheet > .sig-grid,
+.drug-content .doc-sheet > .sheet-box,
+.drug-content .doc-sheet > .sheet-footnote,
+.drug-content .doc-sheet > .table-scroll{
+  min-width: var(--sheet-width);
+}
+.drug-content .doc-sheet > .table-scroll{ overflow-x: visible; }
+
+/* Один пункт — одна строка: без переносов ни на каком экране */
+.drug-content .doc-sheet > .p-row{ white-space: nowrap; }
+.drug-content .doc-sheet > .field-row{ flex-wrap: nowrap; }
+.drug-content .doc-sheet > .field-row .field-label{ white-space: nowrap; }
+
+/* Развороты: колонки держат ширину, внутри них тоже без переносов */
+.drug-content .doc-sheet .sheet-col .field-row{ flex-wrap: nowrap; }
+.drug-content .doc-sheet .sheet-col .field-label{ white-space: nowrap; }
+
+/* Внутренняя подсказка таблиц не нужна: у листа своя */
+.drug-content .doc-sheet .table-hint{ display: none; }
+
+/* Подсказка — у бланков со строками или широкими таблицами */
+.drug-content .doc-sheet:has(.p-row)::before,
+.drug-content .doc-sheet:has(.field-row)::before,
+.drug-content .doc-sheet:has(> .table-scroll)::before{
+  content: "↔ бланк прокручивается по горизонтали";
+  display: none;
+  font-size: .7rem; color: var(--muted); margin: 0 0 6px;
+}
+@media (max-width: 1240px){
+  .drug-content .doc-sheet:has(.p-row)::before,
+  .drug-content .doc-sheet:has(.field-row)::before,
+  .drug-content .doc-sheet:has(> .table-scroll)::before{ display: block; }
+}
+
+/* Печать: без прокрутки */
+@media print{
+  .drug-content .doc-sheet{ overflow: visible; }
+  .drug-content .doc-sheet > .sheet-top,
+  .drug-content .doc-sheet > .sheet-approve-row,
+  .drug-content .doc-sheet > .form-number,
+  .drug-content .doc-sheet > .sheet-title,
+  .drug-content .doc-sheet > .sheet-meta,
+  .drug-content .doc-sheet > .p-row,
+  .drug-content .doc-sheet > .field-row,
+  .drug-content .doc-sheet > .line-full,
+  .drug-content .doc-sheet > .sheet-cols,
+  .drug-content .doc-sheet > .oborot,
+  .drug-content .doc-sheet > .sig-grid,
+  .drug-content .doc-sheet > .sheet-box,
+  .drug-content .doc-sheet > .sheet-footnote,
+  .drug-content .doc-sheet > .table-scroll{ min-width: 0; }
+  .drug-content .doc-sheet::before{ display: none; }
+}
+
+/* Подзаголовки внутри бланков (не попадают в оглавление) */
+.drug-content .sheet-subtitle {
+  margin: 18px 0 10px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+  line-height: 1.3;
+}
+.drug-content .sheet-subtitle:first-child {
+  margin-top: 0;
+}
+
+/* Списки определений: термин и описание в одной строке */
+.drug-content dl {
+  margin: 0;
+  padding: 0;
+}
+.drug-content dt,
+.drug-content dd {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+.drug-content dd {
+  margin-left: 0;
+}
+.drug-content dt::after {
+  content: " ";
+}
+.drug-content dd::after {
+  content: "";
+  display: block;
+  margin-bottom: 6px;
+}
+
+/* ===== Узкие экраны: документ без двойных боковых полей =====
+   Было: page 16px + карточка 16px + рамка 1px ≈ 33px с каждой стороны.
+   Стало: только внутренний padding карточки 12px. */
+@media (max-width: 600px) {
+  body.doc-page .page {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  body.doc-page .drug-content {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding: 12px;
+  }
+
+  /* Панель поиска оставляем с небольшими полями, чтобы не липла к краям */
+  body.doc-page .docmd-search-bar {
+    margin-left: 12px;
+    margin-right: 12px;
+  }
+}
+
+/* ===== Подсветка ячеек таблиц с учётом rowspan/colspan ===== */
+.drug-content tbody td.row-highlight,
+.drug-content tbody th.row-highlight {
+  background-color: var(--menu-icon-bg) !important;
+  transition: background-color 0.12s ease;
+}
+
+[data-theme="dark"] .drug-content tbody td.row-highlight,
+[data-theme="dark"] .drug-content tbody th.row-highlight {
+  background-color: #333 !important;
+}
+
+/* Подсказка под таблицей при горизонтальной прокрутке */
+@media (max-width: 600px) {
+  .drug-content .table-scroll::after {
+    content: "↔ прокрутите таблицу";
+    display: block;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-align: center;
+    padding-top: 6px;
+  }
 }

@@ -80,7 +80,9 @@
       .then(function (r) { return r.ok ? r.text() : ""; })
       .then(function (html) {
         var doc = new DOMParser().parseFromString(html, "text/html");
-        var links = doc.querySelectorAll('a[href^="doc-md.html?file="]');
+        // Ищем все карточки документов в нормативной базе
+        // (и MD через doc-md.html, и HTML через doc-html.html)
+        var links = doc.querySelectorAll('nav[aria-label="Список нормативных документов"] a.submenu-link');
         var out = [];
         links.forEach(function (a) {
           var main = a.querySelector(".submenu-main");
@@ -298,7 +300,7 @@
 
     resultsEl.addEventListener("click", function (e) {
       var item = e.target.closest(".gs-item");
-      if (item) go(parseInt(item.getAttribute("data-idx"), 10));
+      if (item) go(Number.parseInt(item.getAttribute("data-idx"), 10));
     });
 
     modalEl.querySelectorAll("[data-gs-close]").forEach(function (el) {

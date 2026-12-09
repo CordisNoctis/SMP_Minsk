@@ -233,6 +233,7 @@
 
     els.empty.hidden = totalVisible !== 0;
     updateSummary(totalVisible);
+    document.dispatchEvent(new CustomEvent("menu:contentready"));
   }
 
   function updateSummary(totalVisible) {

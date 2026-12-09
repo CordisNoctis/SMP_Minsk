@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/cheatsheet.css">
   <link rel="stylesheet" href="css/changelog.css">
+  <link rel="stylesheet" href="css/groups.css">
 
   <!-- Фавиконки вкладки -->
   <link rel="icon" href="icons/favicon.ico" sizes="any">
@@ -34,7 +35,7 @@
   <meta name="apple-mobile-web-app-title" content="СМП-103">
 </head>
 
-<body>
+<body class="home">
   <a class="skip-link" href="#main">Перейти к главному меню</a>
 
   <header class="app-header">
@@ -44,8 +45,16 @@
         <p id="greeting" class="greeting">Загрузка...</p>
         <p id="currentDate" class="date">Дата загружается...</p>
       </div>
-      <button type="button" class="header-alert-btn" id="globalSearchBtn" style="margin-left:auto" aria-label="Поиск по приложению">🔍</button>
-      <button type="button" class="header-alert-btn" data-modal-open="about-modal" style="margin-left:8px" aria-label="Важная информация о приложении">!</button>      <span id="appVersion" class="app-version" hidden>—</span>
+      <div class="header-actions">
+        <button type="button" class="header-alert-btn" id="globalSearchBtn" aria-label="Поиск по приложению" title="Поиск по приложению">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="header-alert-btn" data-modal-open="about-modal" aria-label="Важная информация о приложении" title="О приложении">!</button>
+      </div>
+      <span id="appVersion" class="app-version" hidden>—</span>
     </div>
   </header>
 
@@ -53,7 +62,7 @@
     <nav class="main-menu" aria-label="Главное меню">
 
       <!-- ===== Группа: Рабочие инструменты ===== -->
-      <div class="menu-group">
+      <div class="menu-group menu-group--tools">
         <h2 class="menu-group-title">🛠️ Рабочие инструменты</h2>
         <a class="menu-card" href="pages/shift-checklist.html" data-page="shift-checklist">
           <span class="menu-icon" aria-hidden="true">✅</span>
@@ -68,7 +77,7 @@
       </div>
 
       <!-- ===== Группа: Справочники ===== -->
-      <div class="menu-group">
+      <div class="menu-group menu-group--refs">
         <h2 class="menu-group-title">📖 Справочники</h2>
         <a class="menu-card" href="pages/cheatsheets.html" data-page="cheatsheets">
           <span class="menu-icon" aria-hidden="true">📋</span>
@@ -88,7 +97,7 @@
       </div>
 
       <!-- ===== Группа: Система ===== -->
-            <div class="menu-group">
+      <div class="menu-group menu-group--system">
         <h2 class="menu-group-title">⚙️ Система</h2>
         <button type="button" class="menu-card" id="installAppBtn" hidden aria-label="Установить приложение">
           <span class="menu-icon" aria-hidden="true">📲</span>
@@ -124,7 +133,7 @@
           <span class="menu-icon" aria-hidden="true">💖</span>
           <span class="menu-card-text">
             <span class="menu-title">Поддержать проект (ПС ЕРИП)</span>
-            <span class="menu-sub">Обязательно проверьте ссылку! Спасибо за вклад в развитие!</span>
+            <span class="menu-sub">Спасибо за вклад в развитие!</span>
           </span>
           <span class="menu-arrow" aria-hidden="true">›</span>
         </a>
